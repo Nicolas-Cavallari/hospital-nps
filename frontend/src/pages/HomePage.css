@@ -3,6 +3,7 @@
   display: grid;
   place-items: center;
   padding: var(--space-5);
+  background: var(--color-bg);
 }
 
 .home-card {
@@ -14,70 +15,82 @@
   background: var(--color-surface);
   border: 1px solid var(--color-border);
   border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-sm, 0 8px 28px rgb(32 38 41 / 6%));
 }
 
 .home-logo {
   width: 140px;
   height: auto;
+  margin-bottom: var(--space-2);
+}
+
+.home-card h1 {
+  margin: 0;
 }
 
 .home-subtitle {
+  margin-top: calc(-1 * var(--space-3));
   color: var(--color-text-muted);
 }
 
-.home-checks {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-md);
-  overflow: hidden;
+.home-actions {
+  display: grid;
+  gap: var(--space-3);
+  margin-top: var(--space-2);
 }
 
-.home-check {
+.home-action {
+  min-height: 76px;
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  gap: var(--space-4);
+  gap: var(--space-3);
   padding: var(--space-4);
-  font-weight: 600;
+  color: var(--color-primary);
+  background: var(--color-surface);
+  border: 1px solid var(--color-primary);
+  border-radius: var(--radius-md);
+  text-decoration: none;
+  transition: background-color 0.15s, border-color 0.15s, transform 0.15s;
 }
 
-.home-check + .home-check {
-  border-top: 1px solid var(--color-border);
+.home-action:focus-visible {
+  outline: 3px solid color-mix(in srgb, var(--color-primary) 35%, transparent);
+  outline-offset: 2px;
+}
+
+.home-action__icon {
+  flex: 0 0 auto;
+}
+
+.home-action__text {
+  flex: 1;
+  display: grid;
+  gap: 4px;
+}
+
+.home-action__text small {
+  color: inherit;
+  opacity: 0.88;
+}
+
+.home-action__arrow {
+  flex: 0 0 auto;
+}
+
+@media (hover: hover) {
+  .home-action:hover {
+    background: var(--color-primary-soft);
+    transform: translateY(-1px);
+  }
 }
 
 @media (min-width: 768px) {
   .home-card {
-    max-width: 640px;
+    max-width: 560px;
     padding: 3rem;
   }
 
   .home-logo {
     width: 168px;
   }
-}
-
-h1 + .home-subtitle {
-  margin-top: calc(-1 * var(--space-2));
-}
-
-.home-section {
-  margin-top: var(--space-4);
-  font-size: 1rem;
-  font-weight: 600;
-}
-
-.home-links {
-  display: grid;
-  gap: var(--space-2);
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.home-links a {
-  color: var(--color-critical);
-  font-weight: 600;
-  text-underline-offset: 3px;
 }

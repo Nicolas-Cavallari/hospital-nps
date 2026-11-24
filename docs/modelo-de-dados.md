@@ -32,7 +32,7 @@ erDiagram
 | `sectors` | Setores; o `slug` forma a URL pública `/pesquisa/:slug`; `is_active` fecha/reabre a pesquisa do setor |
 | `shifts` | Turnos cadastrados (nome + horário; fim menor que início = atravessa a meia-noite) |
 | `teams` | Equipes (A/B...) de um setor, ligadas a um turno |
-| `users` | Usuários internos: `super_admin`, `gestor` (com setor) e `ouvidoria`; só `password_hash`; `must_change_password`; `token_version` (derruba sessões ao trocar a senha ou desativar) |
+| `users` | Usuários internos: `super_admin`, `gestor` (com setor), `ouvidoria` e `tv_wall`; só `password_hash`; `must_change_password`; `token_version` (derruba sessões ao trocar a senha ou desativar) |
 | `questions` | Perguntas de setor e a pergunta de NPS (`is_nps`, sem setor); obrigatória/opcional, ativa/inativa, ordem |
 | `question_options` | Alternativas de cada pergunta (valor 0–10 + rótulo opcional): escala 1–5 ou NPS 0–10 |
 | `evaluations` | Uma avaliação por respondente anônimo: setor, data/hora/turno, equipe, estado, nota de NPS, hash do token |
@@ -67,15 +67,9 @@ exatamente um atendimento. O NPS não tem tabela própria: é uma pergunta (`is_
 | Conteúdo original do feedback não muda | Gatilho `ombudsman_cases_guard_update` |
 | Banco fechado para a API pública do Supabase | RLS ativado sem políticas + privilégios de `anon`/`authenticated` retirados |
 
-## O que continua nas regras do backend (próximas etapas)
+## Regras de atribuição ainda pendentes
 
-- Contar três tentativas sem resposta e encerrar como "contato sem sucesso" (o banco guarda tentativas e encerramento, mas não decide).
-- Escolher o turno a partir do horário.
-- Atribuir a equipe. A regra para distinguir equipes do mesmo setor e turno (provavelmente dia da semana ou escala de revezamento) **fica em aberto para o Super Admin definir**. Até lá, `evaluations.team_id` fica nulo quando houver mais de uma equipe possível, em vez de atribuir arbitrariamente. Quando a regra existir, ela poderá preencher a equipe também das avaliações já finalizadas (única alteração permitida em avaliação finalizada, e só se ainda não houver equipe).
-- Validar a obrigatoriedade das perguntas ao avançar e a autorização por perfil/setor.
-- Gerar o token da avaliação e gravar apenas o seu SHA-256.
-- NPS e dashboards são calculados a partir das respostas; snapshots agregados são atualizados a cada 8 horas.
+- Escolher o turno a partir do horário, se a avaliação não informar um turno.
+- Atribuir a equipe. A regra para distinguir equipes do mesmo setor e turno (por exemplo, dia da semana ou escala de revezamento) **ainda precisa ser definida**. Até lá, `evaluations.team_id` fica nulo quando houver mais de uma equipe possível, em vez de atribuir arbitrariamente. Quando a regra existir, ela poderá preencher a equipe também das avaliações já finalizadas (única alteração permitida em avaliação finalizada, e só se ainda não houver equipe).
 
-## Fora desta etapa
-
-A configuração da regra de atribuição de equipe pelo Super Admin e a criação do primeiro Super Admin (virá com a autenticação, que gera o hash da senha).
+As demais regras descritas neste documento são aplicadas pelas migrações e pelos módulos implementados. NPS e dashboards são calculados a partir das respostas; snapshots agregados são atualizados a cada oito horas. O dashboard aberto também busca o snapshot novamente nesse intervalo. O perfil `tv_wall`, adicionado por migração, só consulta indicadores agregados por uma rota própria; não recebe linhas individuais.

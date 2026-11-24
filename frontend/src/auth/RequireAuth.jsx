@@ -1,6 +1,7 @@
 import { Navigate, useLocation } from 'react-router-dom';
 import PrivateLayout from '../components/layout/PrivateLayout.jsx';
 import { useAuth } from './AuthContext.jsx';
+import { getLandingPath } from './getLandingPath.js';
 
 export function LoadingScreen() {
   return (
@@ -29,7 +30,9 @@ export default function RequireAuth({ children }) {
     return <Navigate to="/trocar-senha" replace />;
   }
   if (!user.mustChangePassword && pathname === '/trocar-senha') {
-    return <Navigate to="/admin" replace />;
+    return <Navigate to={getLandingPath(user)} replace />;
   }
+  if (user.role === 'tv_wall' && pathname.startsWith('/admin')) return <Navigate to="/tv-wall" replace />;
+  if (pathname === '/tv-wall' && user.role !== 'tv_wall') return <Navigate to={getLandingPath(user)} replace />;
   return children;
 }

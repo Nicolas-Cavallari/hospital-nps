@@ -5,6 +5,10 @@ import ChangePasswordPage from '../pages/admin/ChangePasswordPage.jsx';
 import DashboardPage from '../pages/admin/DashboardPage.jsx';
 import OmbudsmanPage from '../pages/admin/OmbudsmanPage.jsx';
 import LoginPage from '../pages/admin/LoginPage.jsx';
+import ManagementPage from '../pages/admin/ManagementPage.jsx';
+import SettingsPage from '../pages/admin/SettingsPage.jsx';
+import ReportsPage from '../pages/admin/ReportsPage.jsx';
+import TvWallPage from '../pages/tvwall/TvWallPage.jsx';
 import HomePage from '../pages/HomePage.jsx';
 import NotFoundPage from '../pages/NotFoundPage.jsx';
 import SurveyPage from '../pages/public/SurveyPage.jsx';
@@ -19,7 +23,6 @@ function PrivateArea() {
 }
 
 // Caminhos conforme o "Mapa de URLs" do README (não renomear sem autorização).
-// "/admin/*" continua reservado; por ora existe apenas a tela inicial da área privada.
 export default function AppRoutes() {
   return (
     <Routes>
@@ -28,6 +31,11 @@ export default function AppRoutes() {
       <Route element={<PrivateArea />}>
         <Route path="/admin/ouvidoria" element={<RequireAuth><OmbudsmanPage /></RequireAuth>} />
         <Route path="/admin/ouvidoria/:id" element={<RequireAuth><OmbudsmanPage /></RequireAuth>} />
+        <Route path="/admin/cadastros" element={<RequireAuth><ManagementPage /></RequireAuth>} />
+        <Route path="/admin/usuarios" element={<RequireAuth><ManagementPage initialTab="users" /></RequireAuth>} />
+        <Route path="/admin/configuracoes" element={<RequireAuth><SettingsPage /></RequireAuth>} />
+        <Route path="/admin/relatorios" element={<RequireAuth><ReportsPage /></RequireAuth>} />
+        <Route path="/tv-wall" element={<RequireAuth><TvWallPage /></RequireAuth>} />
         <Route path="/login" element={<LoginPage />} />
         <Route
           path="/trocar-senha"

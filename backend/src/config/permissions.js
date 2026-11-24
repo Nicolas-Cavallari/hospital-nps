@@ -12,13 +12,15 @@ export const ROLES = Object.freeze({
   SUPER_ADMIN: 'super_admin',
   GESTOR: 'gestor',
   OUVIDORIA: 'ouvidoria',
+  TV_WALL: 'tv_wall',
 });
 
-const { SUPER_ADMIN, GESTOR, OUVIDORIA } = ROLES;
+const { SUPER_ADMIN, GESTOR, OUVIDORIA, TV_WALL } = ROLES;
 
 export const PERMISSIONS = Object.freeze({
   // Administração do sistema (somente Super Admin)
   'users:manage': [SUPER_ADMIN],
+  'sectors:manage': [SUPER_ADMIN],
   'settings:manage': [SUPER_ADMIN],
   'teams-shifts:manage': [SUPER_ADMIN],
   'nps-question:manage': [SUPER_ADMIN],
@@ -30,6 +32,7 @@ export const PERMISSIONS = Object.freeze({
   'questions:manage:own': [GESTOR],
   'results:read:all': [SUPER_ADMIN, OUVIDORIA],
   'results:read:own': [GESTOR],
+  'tvwall:read': [TV_WALL],
 
   // Ouvidoria: o Super Admin acompanha; só a ouvidoria registra o atendimento
   'ouvidoria:read': [SUPER_ADMIN, OUVIDORIA],

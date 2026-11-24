@@ -35,6 +35,8 @@
 .ombudsman__outcomes input { margin: 0; accent-color: var(--color-info); }
 .ombudsman__list { padding: 16px; }
 .ombudsman__code, .ombudsman__nowrap { white-space: nowrap; }
+.ombudsman__detail-button { min-height: 38px; padding: 0 12px; text-decoration: none; white-space: nowrap; font-size: .8125rem; }
+.admin-layout a.ombudsman__detail-button { color: #fff; }
 .ombudsman__excerpt { min-width: 180px; max-width: 260px; }
 .ombudsman__excerpt p { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; overflow-wrap: anywhere; margin-top: 4px; color: var(--color-text-muted); }
 .ombudsman__type { text-transform: capitalize; font-weight: 500; }

@@ -1,5 +1,20 @@
 # Etapa 8 — revisão e validação
 
+## Funcionalidades administrativas acrescentadas em 22/11/2026
+
+- Foram criadas telas para cadastros de setores, turnos, equipes, perguntas e usuários; relatórios/exportação; configurações; e TV Wall com perfil autenticado.
+- Os tipos de pergunta continuam limitados à escala 1–5 e ao NPS global 0–10. A importação de escalas mensais não foi incluída; turnos e equipes são cadastrados pela área administrativa.
+- TV Wall mostra agregados e não inclui respostas individuais. Seu perfil `tv_wall` depende da migração `1792180200000_perfil-tv-wall.sql` antes de se criarem contas desse tipo.
+- O indicador de avaliações positivas na escala considera notas 4 e 5, conforme decisão do projeto. A atualização de snapshots permanece em oito horas.
+- Validação local desta entrega: build de produção do frontend aprovado (Vite, 2.006 módulos), `node --check` nos módulos backend alterados e `git diff --check` sem apontamentos. Não foram executados testes automatizados, nem aplicado banco/migração ou feita verificação visual no navegador.
+
+## Atualização após a revisão de 20/11/2026
+
+- O README agora identifica corretamente a Etapa 8 como estado atual e aponta as funcionalidades e pendências documentadas.
+- O modelo de dados não lista mais como futuras as regras já implementadas nas etapas 4 a 7; registra como pendentes apenas as decisões de atribuição de turno/equipe.
+- O dashboard em uma aba aberta solicita os dados novamente a cada oito horas, além de buscar ao abrir e ao alterar filtros. Não há atualização em tempo real. Como ocorre com timers do navegador, o ciclo pode atrasar enquanto a aba ou o dispositivo estiver suspenso.
+- A validação desta alteração foi feita com o build de produção do frontend; esse registro não substitui os testes visuais/interativos ainda pendentes abaixo.
+
 Data: 12/11/2026. Ambiente: Windows/PowerShell, Node 24.14.0, npm 11.9.0.
 
 **O sistema não está totalmente validado.** Há funcionalidades ausentes, uma migração de ouvidoria pendente no banco consultado e verificações de interface/autenticação ainda não executadas.

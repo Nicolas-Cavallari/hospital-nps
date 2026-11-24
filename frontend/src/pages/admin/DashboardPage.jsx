@@ -5,6 +5,7 @@ import { request } from '../../services/api.js';
 import './dashboard.css';
 
 const fmt = (value, digits = 1) => value == null ? '—' : value.toLocaleString('pt-BR', { maximumFractionDigits: digits });
+const DASHBOARD_REFRESH_MS = 8 * 60 * 60 * 1000;
 function summarizeNps(rows) {
   const scores = new Map();
   rows.filter((row) => row.kind === 'evaluation' && row.status === 'completed' && row.value != null)
@@ -31,6 +32,12 @@ function averageAnswers(rows) {
   rows.filter((row) => row.kind === 'answer' && !row.isNps && row.value != null)
     .forEach((row) => { sum += row.value * row.count; count += row.count; });
   return count ? sum / count : null;
+}
+function summarizePositive(rows) {
+  const answers = rows.filter((row) => row.kind === 'answer' && !row.isNps && row.value != null);
+  const total = answers.reduce((sum, row) => sum + row.count, 0);
+  const positive = answers.filter((row) => row.value >= 4).reduce((sum, row) => sum + row.count, 0);
+  return { total, positive, rate: total ? positive * 100 / total : null };
 }
 function groupBy(rows, key) {
   const groups = new Map();
@@ -91,6 +98,11 @@ export default function DashboardPage() {
   const [data, setData] = useState(null);
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(true);
+  const [refreshCycle, setRefreshCycle] = useState(0);
+  useEffect(() => {
+    const timer = window.setInterval(() => setRefreshCycle((cycle) => cycle + 1), DASHBOARD_REFRESH_MS);
+    return () => window.clearInterval(timer);
+  }, []);
   useEffect(() => {
     let active = true;
     setLoading(true); setError('');
@@ -107,14 +119,14 @@ export default function DashboardPage() {
       }).catch(() => active && setError('Não foi possível conectar ao servidor.'))
       .finally(() => active && setLoading(false));
     return () => { active = false; };
-  }, [month, sectorId, shiftId, teamId]);
+  }, [month, sectorId, shiftId, teamId, refreshCycle]);
 
   const rows = data?.rows ?? [];
   const trendRows = data?.trendRows ?? [];
   const months = data?.availableMonths ?? [];
   const sectors = data?.sectors ?? [];
   const availableTeams = data?.teams ?? [];
-  const overview = useMemo(() => ({ nps: summarizeNps(rows), counts: responseCounts(rows) }), [rows]);
+  const overview = useMemo(() => ({ nps: summarizeNps(rows), counts: responseCounts(rows), average: averageAnswers(rows), positive: summarizePositive(rows) }), [rows]);
   const sectorGroups = useMemo(
     () => groupBy(rows, 'sectorId').sort((a, b) => a.name.localeCompare(b.name)),
     [rows],
@@ -143,21 +155,21 @@ export default function DashboardPage() {
     {loading && <div className="dashboard__message">Carregando indicadores…</div>}
     {!loading && !error && <>
       <section className="dashboard__cards" aria-label="Indicadores gerais">
-        <article><span>NPS do hospital</span><strong>{overview.nps.value ?? '—'}</strong><small>{overview.nps.total} avaliações completas com NPS</small></article>
-        <article><span>Avaliações completas</span><strong>{overview.counts.completed}</strong><small>Avaliações finalizadas</small></article>
-        <article><span>Avaliações incompletas</span><strong>{overview.counts.incomplete}</strong><small>Não incluídas no NPS</small></article>
-        <article><span>Promotores</span><strong>{overview.nps.total ? `${fmt(overview.nps.promoters * 100 / overview.nps.total, 0)}%` : '—'}</strong><small>{overview.nps.promoters} respostas de 9 ou 10</small></article>
+        <article><span>Avaliação média</span><strong>{fmt(overview.average)} / 5</strong><small>Notas 1–5 já registradas</small></article>
+        <article><span>NPS do hospital</span><strong>{overview.nps.value ?? '—'}</strong><small>{overview.nps.promoters} promotores · {overview.nps.passives} neutros · {overview.nps.detractors} detratores</small></article>
+        <article><span>Avaliações completas</span><strong>{overview.counts.completed}</strong><small>{overview.counts.incomplete} incompletas, exibidas separadamente</small></article>
+        <article><span>Avaliações positivas</span><strong>{overview.positive.rate == null ? '—' : `${fmt(overview.positive.rate, 0)}%`}</strong><small>{overview.positive.positive} de {overview.positive.total} notas 4 ou 5</small></article>
       </section>
       <section className="dashboard__charts" aria-label="Gráficos de NPS">
         <article className="dashboard__panel"><h2>Evolução do NPS</h2><p>Últimos seis meses • Avaliações completas</p><NpsTrendChart rows={trendRows} /></article>
         <article className="dashboard__panel"><h2>NPS por setor</h2><p>Comparação no período e recortes selecionados</p><SectorNpsChart rows={rows} /></article>
       </section>
       {rows.length === 0 ? <div className="dashboard__message">Ainda não há respostas para o período selecionado.</div> : <>
-        <section className="dashboard__panel"><h2>NPS por setor</h2><p>Calculado sobre avaliações completas; incompletas aparecem separadamente.</p><div className="dashboard__table-wrap"><table><thead><tr><th>Setor</th><th>NPS</th><th>Promotores</th><th>Neutros</th><th>Detratores</th><th>Completas</th><th>Incompletas</th></tr></thead><tbody>{sectorGroups.map((sector) => { const nps = summarizeNps(sector.rows); const counts = responseCounts(sector.rows); return <tr key={sector.id}><th>{sector.name}</th><td>{nps.value ?? '—'}</td><td>{nps.promoters}</td><td>{nps.passives}</td><td>{nps.detractors}</td><td>{counts.completed}</td><td>{counts.incomplete}</td></tr>; })}</tbody></table></div></section>
-        <section className="dashboard__panel"><h2>Respostas por pergunta</h2><p>Respostas registradas são consideradas mesmo quando a avaliação ainda não foi finalizada; o NPS da pergunta usa somente avaliações completas.</p><div className="dashboard__table-wrap"><table><thead><tr><th>Pergunta</th><th>Indicador</th><th>Respostas completas</th><th>Respostas incompletas</th></tr></thead><tbody>{questionGroups.map((question) => { const completed = question.rows.filter((r) => r.status === 'completed').reduce((n, r) => n + r.count, 0); const incomplete = question.rows.filter((r) => r.status === 'incomplete').reduce((n, r) => n + r.count, 0); const indicator = question.isNps ? `NPS ${summarizeAnswerNps(question.rows) ?? '—'}` : `${fmt(averageAnswers(question.rows))}${averageAnswers(question.rows) != null ? ' / 5' : ''}`; return <tr key={question.id}><th>{question.name}</th><td>{indicator}</td><td>{completed}</td><td>{incomplete}</td></tr>; })}</tbody></table></div></section>
-        <section className="dashboard__panel"><h2>NPS por equipe</h2><p>Equipes não determinadas pela regra de atribuição atual permanecem sem identificação.</p><div className="dashboard__table-wrap"><table><thead><tr><th>Equipe</th><th>NPS</th><th>Respostas completas</th><th>Respostas incompletas</th></tr></thead><tbody>{teams.map((team) => { const nps = summarizeNps(team.rows); const counts = responseCounts(team.rows); return <tr key={team.id}><th>{team.name}</th><td>{nps.value ?? '—'}</td><td>{counts.completed}</td><td>{counts.incomplete}</td></tr>; })}</tbody></table></div></section>
+        <section className="dashboard__panel"><h2>Indicadores por setor</h2><p>NPS usa avaliações completas; média e positivas consideram respostas de escala já registradas. Estados permanecem separados.</p><div className="dashboard__table-wrap"><table><thead><tr><th>Setor</th><th>Média / 5</th><th>NPS</th><th>Positivas</th><th>Promotores</th><th>Neutros</th><th>Detratores</th><th>Completas</th><th>Incompletas</th></tr></thead><tbody>{sectorGroups.map((sector) => { const nps = summarizeNps(sector.rows); const counts = responseCounts(sector.rows); const positive = summarizePositive(sector.rows); return <tr key={sector.id}><th>{sector.name}</th><td>{fmt(averageAnswers(sector.rows))}</td><td>{nps.value ?? '—'}</td><td>{positive.rate == null ? '—' : `${fmt(positive.rate, 0)}%`}</td><td>{nps.promoters}</td><td>{nps.passives}</td><td>{nps.detractors}</td><td>{counts.completed}</td><td>{counts.incomplete}</td></tr>; })}</tbody></table></div></section>
+        <section className="dashboard__panel"><h2>Respostas por pergunta</h2><p>Respostas registradas são consideradas mesmo quando a avaliação ainda não foi finalizada; o NPS da pergunta usa somente avaliações completas.</p><div className="dashboard__table-wrap"><table><thead><tr><th>Pergunta</th><th>Indicador</th><th>Positivas</th><th>Respostas completas</th><th>Respostas incompletas</th></tr></thead><tbody>{questionGroups.map((question) => { const completed = question.rows.filter((r) => r.status === 'completed').reduce((n, r) => n + r.count, 0); const incomplete = question.rows.filter((r) => r.status === 'incomplete').reduce((n, r) => n + r.count, 0); const indicator = question.isNps ? `NPS ${summarizeAnswerNps(question.rows) ?? '—'}` : `${fmt(averageAnswers(question.rows))}${averageAnswers(question.rows) != null ? ' / 5' : ''}`; const positive = summarizePositive(question.rows); return <tr key={question.id}><th>{question.name}</th><td>{indicator}</td><td>{question.isNps || positive.rate == null ? '—' : `${fmt(positive.rate, 0)}%`}</td><td>{completed}</td><td>{incomplete}</td></tr>; })}</tbody></table></div></section>
+        <section className="dashboard__panel"><h2>Indicadores por equipe</h2><p>Equipes não determinadas permanecem sem identificação no recorte. NPS é calculado sobre avaliações completas.</p><div className="dashboard__table-wrap"><table><thead><tr><th>Equipe</th><th>Média / 5</th><th>NPS</th><th>Positivas</th><th>Completas</th><th>Incompletas</th></tr></thead><tbody>{teams.map((team) => { const nps = summarizeNps(team.rows); const counts = responseCounts(team.rows); const positive = summarizePositive(team.rows); return <tr key={team.id}><th>{team.name}</th><td>{fmt(averageAnswers(team.rows))}</td><td>{nps.value ?? '—'}</td><td>{positive.rate == null ? '—' : `${fmt(positive.rate, 0)}%`}</td><td>{counts.completed}</td><td>{counts.incomplete}</td></tr>; })}</tbody></table></div></section>
       </>}
     </>}
-    <footer className="dashboard__foot">Os indicadores são snapshots atualizados a cada 8 horas. O NPS considera somente avaliações completas.</footer>
+    <footer className="dashboard__foot">Snapshots atualizados a cada 8 horas. NPS usa avaliações completas; médias e avaliações positivas usam respostas registradas, inclusive as de avaliações incompletas, que permanecem contadas à parte. Notas 4 e 5 na escala 1–5 são positivas.</footer>
   </div></AdminLayout>;
 }

@@ -1,10 +1,10 @@
-import { ChartNoAxesCombined, LogOut, MessageSquare } from 'lucide-react';
+import { ChartNoAxesCombined, FileBarChart, LogOut, MessageSquare, Settings2, Users, SlidersHorizontal } from 'lucide-react';
 import { NavLink } from 'react-router-dom';
 import { useAuth } from '../../auth/AuthContext.jsx';
 import Logo from '../brand/Logo.jsx';
 import './AdminLayout.css';
 
-const roles = { super_admin: 'Super Admin', ouvidoria: 'Ouvidoria', gestor: 'Gestor' };
+const roles = { super_admin: 'Super Admin', ouvidoria: 'Ouvidoria', gestor: 'Gestor', tv_wall: 'TV Wall' };
 
 /** Estrutura visual compartilhada da área administrativa, baseada nas referências FHDOD. */
 export default function AdminLayout({ title, children }) {
@@ -17,6 +17,10 @@ export default function AdminLayout({ title, children }) {
       <p className="admin-layout__label">Experiência do paciente</p>
       <nav className="admin-layout__nav" aria-label="Área administrativa">
         <NavLink to="/admin" end><ChartNoAxesCombined size={19} aria-hidden="true" />Indicadores</NavLink>
+        <NavLink to="/admin/relatorios"><FileBarChart size={19} aria-hidden="true" />Relatórios</NavLink>
+        {user.role !== 'ouvidoria' && <NavLink to="/admin/cadastros"><Settings2 size={19} aria-hidden="true" />{user.role === 'gestor' ? 'Perguntas' : 'Cadastros'}</NavLink>}
+        {user.role === 'super_admin' && <NavLink to="/admin/usuarios"><Users size={19} aria-hidden="true" />Usuários</NavLink>}
+        {user.role === 'super_admin' && <NavLink to="/admin/configuracoes"><SlidersHorizontal size={19} aria-hidden="true" />Configurações</NavLink>}
         {['super_admin', 'ouvidoria'].includes(user.role) && <NavLink to="/admin/ouvidoria"><MessageSquare size={19} aria-hidden="true" />Ouvidoria</NavLink>}
       </nav>
       <section className="admin-layout__profile" aria-label="Perfil ativo">

@@ -2,7 +2,7 @@
 
 Aplicação web para pesquisas de satisfação, cálculo de NPS, indicadores e acompanhamento de manifestações pela ouvidoria.
 
-> **Estado atual: Etapa 5 (pesquisa pública completa).** A pesquisa de cada setor funciona de ponta a ponta: lê a configuração do banco, grava cada resposta ao avançar, mantém avaliações interrompidas como incompletas, aplica o NPS único (0 a 10), o feedback opcional para notas de 0 a 6 com consentimento e o link legal configurado pelo Super Admin. Veja [`docs/pesquisa-publica.md`](docs/pesquisa-publica.md). O login e as permissões da área privada (Etapa 4) estão em [`docs/autenticacao-e-permissoes.md`](docs/autenticacao-e-permissoes.md). Dashboards, atendimento da ouvidoria e telas de cadastro (setores, perguntas, turnos) vêm nas próximas etapas.
+> **Estado atual: Etapa 8 (revisão e validação).** O projeto inclui pesquisa pública, gestão administrativa de usuários e cadastros, relatórios, dashboards NPS com snapshots atualizados a cada oito horas, TV Wall agregado e módulo de ouvidoria. Veja [`docs/validacao-etapa-8.md`](docs/validacao-etapa-8.md), [`docs/pesquisa-publica.md`](docs/pesquisa-publica.md), [`docs/autenticacao-e-permissoes.md`](docs/autenticacao-e-permissoes.md) e [`docs/ouvidoria.md`](docs/ouvidoria.md).
 
 ## Tecnologias
 
@@ -24,8 +24,8 @@ hospital-nps/
 │   │   ├── services/        # regras de negócio
 │   │   ├── repositories/    # acesso ao banco (SQL)
 │   │   ├── middlewares/     # autenticação, autorização por permissão, CSRF e tratamento de erros
-│   │   ├── validators/      # validação dos dados recebidos (próximas etapas)
-│   │   ├── jobs/            # tarefas agendadas, como os dashboards de 8h (próximas etapas)
+│   │   ├── validators/      # validação dos dados recebidos
+│   │   ├── jobs/            # tarefas agendadas, incluindo snapshots do dashboard a cada 8h
 │   │   ├── scripts/         # utilitários (ex.: db:check)
 │   │   ├── app.js           # montagem do Express
 │   │   └── server.js        # inicialização do servidor
@@ -35,7 +35,7 @@ hospital-nps/
 ├── frontend/
 │   ├── src/
 │   │   ├── pages/public/    # pesquisa pública (SurveyPage, screens/, survey/)
-│   │   ├── pages/admin/     # login, troca de senha e tela inicial da área privada
+│   │   ├── pages/admin/     # login, dashboards, cadastros e atendimento da ouvidoria
 │   │   ├── components/
 │   │   │   ├── ui/          # Button, TextField, Checkbox, Alert, StrengthMeter
 │   │   │   ├── survey/      # escala, NPS, chips, cartão de escolha, estrutura de tela
@@ -111,7 +111,7 @@ npm run dev:frontend
 
 ## Pesquisa pública (Etapa 5)
 
-Para experimentar a pesquisa é preciso ter setor, turnos, perguntas e a pergunta de NPS no banco. Como ainda não há telas de cadastro, use o exemplo [`docs/exemplo-configuracao-inicial.sql`](docs/exemplo-configuracao-inicial.sql) no SQL Editor do Supabase (ajuste os horários dos turnos) e abra `http://localhost:5173/pesquisa/recepcao`. O fluxo, a API pública e as regras estão em [`docs/pesquisa-publica.md`](docs/pesquisa-publica.md).
+Para experimentar a pesquisa, cadastre setores, turnos, equipes e perguntas em **Cadastros** (`/admin/cadastros`) e abra `http://localhost:5173/pesquisa/<slug-do-setor>`. O sistema oferece escala 1–5 por setor e a pergunta global obrigatória de NPS 0–10. O fluxo, a API pública e as regras estão em [`docs/pesquisa-publica.md`](docs/pesquisa-publica.md).
 
 ```bash
 npm test             # sem banco: regras de turno/equipe, aviso de cliques, senha, permissões
@@ -127,7 +127,7 @@ Depois de configurar o `JWT_SECRET` e aplicar as migrações (`npm run db:migrat
 npm run user:create -- --username=admin --name="Seu Nome"
 ```
 
-Entre em `http://localhost:5173/login`; o sistema pede a troca da senha temporária. Os demais usuários são criados pelo Super Admin (API `POST /api/admin/users`) ou pelo mesmo comando, com `--role=gestor --sector=<slug>` ou `--role=ouvidoria`. Setores ainda não têm tela de cadastro: crie pelo SQL Editor do Supabase, por exemplo `insert into sectors (name, slug) values ('Recepção', 'recepcao');`. Detalhes, permissões por perfil e rotas em [`docs/autenticacao-e-permissoes.md`](docs/autenticacao-e-permissoes.md).
+Entre em `http://localhost:5173/login`; o sistema pede a troca da senha temporária. O Super Admin cadastra usuários em `/admin/usuarios`, com perfil e setor autorizado, e cria setores, turnos, equipes e perguntas em `/admin/cadastros`. Configurações da pesquisa ficam em `/admin/configuracoes`; resultados e exportação ficam em `/admin/relatorios`. O perfil TV Wall, também criado pelo Super Admin, entra em `/tv-wall` e só recebe indicadores agregados. Detalhes, permissões por perfil e rotas em [`docs/autenticacao-e-permissoes.md`](docs/autenticacao-e-permissoes.md).
 
 **Testes de acesso** (login e permissões, autorizados e não autorizados):
 
@@ -208,11 +208,16 @@ Estes caminhos foram definidos na Etapa 1 e **não devem ser renomeados sem auto
 
 | Caminho | Uso | Acesso |
 |---|---|---|
-| `/` | Verificação do sistema e atalhos das telas (temporária, será substituída) | Desenvolvimento |
+| `/` | Escolha entre pesquisa pública e login administrativo | Público |
 | `/pesquisa/:slug` | Pesquisa pública de cada setor | Público, sem login |
 | `/login` | Login da área privada | Público |
 | `/trocar-senha` | Troca obrigatória de senha no primeiro acesso | Autenticado |
-| `/admin` | Tela inicial da área privada (as telas de cada perfil virão depois) | Autenticado |
+| `/admin` | Dashboard da área privada | Autenticado |
+| `/admin/cadastros` | Gestão de setores, turnos, equipes e perguntas | Super Admin; gestor (perguntas do próprio setor) |
+| `/admin/usuarios` | Usuários, perfis e senhas temporárias | Super Admin |
+| `/admin/configuracoes` | Link da política de privacidade | Super Admin |
+| `/admin/relatorios` | Relatórios e exportação Excel no escopo autorizado | Super Admin, Ouvidoria e Gestor (próprio setor) |
+| `/tv-wall` | Indicadores agregados do hospital | Perfil TV Wall |
 | `/admin/*` | Demais telas da área privada (reservado) | Autenticado + permissão |
 | `/admin/ouvidoria` e `/admin/ouvidoria/:id` | Atendimentos e histórico da ouvidoria | Super Admin consulta; ouvidoria consulta e registra |
 

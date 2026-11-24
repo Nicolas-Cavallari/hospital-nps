@@ -1,0 +1,46 @@
+.management { display: grid; gap: var(--space-4); }
+.management__heading { display: flex; justify-content: space-between; align-items: end; gap: 20px; }
+.management__heading > div { display: grid; gap: var(--space-2); }
+.management__heading p:last-child { color: var(--color-text-muted); }
+.management__tabs { display: flex; gap: 6px; overflow-x: auto; padding: 4px; background: var(--color-surface); border: 1px solid var(--color-border); border-radius: var(--radius-md); }
+.management__tabs button { min-height: 40px; padding: 8px 14px; background: transparent; border: 0; border-radius: var(--radius-sm); color: var(--color-text-muted); white-space: nowrap; }
+.management__tabs button.is-active { background: var(--color-primary-soft); color: var(--color-critical); font-weight: 600; }
+.management__panel, .management__editor { display: grid; gap: var(--space-4); min-width: 0; padding: var(--space-5); background: var(--color-surface); border: 1px solid var(--color-border); border-radius: var(--radius-md); }
+.management__panel-heading { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); }
+.management__panel-heading h2, .management__editor h3 { margin: 0; font-size: 1.125rem; }
+.management__primary { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 42px; padding: 8px 14px; border: 1px solid var(--color-primary); border-radius: var(--radius-sm); background: var(--color-primary); color: #fff; font-weight: 600; }
+.management__primary:hover { background: color-mix(in srgb, var(--color-primary) 88%, black); }
+.management__primary:disabled { opacity: .6; cursor: wait; }
+.management__table-wrap { width: 100%; overflow-x: auto; border: 1px solid var(--color-border); border-radius: var(--radius-sm); }
+.management__table-wrap table { width: 100%; border-collapse: collapse; font-size: .875rem; }
+.management__table-wrap th, .management__table-wrap td { padding: 12px; border-bottom: 1px solid var(--color-border); text-align: left; vertical-align: middle; }
+.management__table-wrap thead { background: var(--color-table-heading); color: var(--color-text-muted); font-size: .72rem; text-transform: uppercase; }
+.management__table-wrap tbody tr:last-child th, .management__table-wrap tbody tr:last-child td { border-bottom: 0; }
+.management__table-wrap tbody th { min-width: 180px; font-weight: 600; }
+.management__table-wrap tbody th small { display: block; margin-top: 3px; color: var(--color-text-muted); font-weight: 400; }
+.management__status { display: inline-flex; padding: 5px 9px; border-radius: 999px; background: var(--color-neutral-soft); color: var(--color-text-muted); font-size: .75rem; font-weight: 600; }
+.management__status.is-active { background: var(--color-success-soft); color: var(--color-success); }
+.management__row-actions { display: flex; flex-wrap: wrap; gap: 8px 12px; }
+.management__row-actions button { display: inline-flex; align-items: center; gap: 5px; padding: 4px 0; background: transparent; border: 0; color: var(--color-critical); font-size: .8125rem; }
+.management__row-link { display: inline-flex; align-items: center; gap: 5px; padding: 4px 0; background: transparent; border: 0; color: var(--color-critical); font-size: .8125rem; }
+.management__editor { max-width: 800px; }
+.management__field { display: grid; gap: 7px; color: var(--color-text-muted); font-size: .8125rem; font-weight: 600; }
+.management__field input, .management__field select, .management__field textarea { width: 100%; min-height: 42px; padding: 10px 12px; border: 1px solid var(--color-border-strong); border-radius: var(--radius-sm); background: var(--color-surface); color: var(--color-text); font: inherit; font-weight: 400; }
+.management__field textarea { resize: vertical; }
+.management__field input:disabled, .management__field select:disabled { background: var(--color-surface-muted); color: var(--color-text-muted); }
+.management__field small, .management__help { color: var(--color-text-muted); font-size: .8125rem; font-weight: 400; }
+.management__form-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-3); }
+.management__check { display: flex; align-items: center; gap: 9px; color: var(--color-text); }
+.management__check input { accent-color: var(--color-primary); }
+.management__actions { display: flex; justify-content: flex-end; gap: var(--space-2); padding-top: var(--space-2); border-top: 1px solid var(--color-border); }
+.management__actions > button:first-child { min-height: 42px; padding: 8px 14px; border: 1px solid var(--color-border-strong); border-radius: var(--radius-sm); background: var(--color-surface); color: var(--color-text); }
+.management__notice { display: flex; align-items: center; gap: 8px; padding: 12px 14px; border-radius: var(--radius-sm); background: var(--color-success-soft); color: var(--color-success); overflow-wrap: anywhere; }
+.management__notice--error { background: var(--color-critical-soft); color: var(--color-critical); }
+.management__settings-form { display: grid; gap: var(--space-4); max-width: 720px; }
+.management__external { display: inline-flex; align-items: center; gap: 6px; width: fit-content; color: var(--color-info); font-size: .8125rem; }
+@media (max-width: 640px) {
+  .management__panel, .management__editor { padding: var(--space-4); }
+  .management__panel-heading { align-items: flex-start; flex-direction: column; }
+  .management__form-grid { grid-template-columns: 1fr; }
+  .management__table-wrap { margin: 0 -2px; width: calc(100% + 4px); }
+}

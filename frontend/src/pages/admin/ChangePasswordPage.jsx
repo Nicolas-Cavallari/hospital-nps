@@ -21,7 +21,7 @@ const RULES = [
  * o backend aplica a política de senha e recusa o que não cumprir.
  */
 export default function ChangePasswordPage() {
-  const { updatePassword } = useAuth();
+  const { user, updatePassword } = useAuth();
   const navigate = useNavigate();
   const [password, setPassword] = useState('');
   const [confirm, setConfirm] = useState('');
@@ -43,7 +43,7 @@ export default function ChangePasswordPage() {
     const outcome = await updatePassword(password);
     setSubmitting(false);
     if (outcome.ok) {
-      navigate('/admin', { replace: true });
+      navigate(user?.role === 'tv_wall' ? '/tv-wall' : '/admin', { replace: true });
     } else {
       setSubmitError(outcome.message);
     }

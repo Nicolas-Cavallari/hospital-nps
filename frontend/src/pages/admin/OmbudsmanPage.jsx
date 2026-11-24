@@ -4,7 +4,7 @@ import { useAuth } from '../../auth/AuthContext.jsx';
 import { request } from '../../services/api.js';
 import Button from '../../components/ui/Button.jsx';
 import AdminLayout from '../../components/layout/AdminLayout.jsx';
-import { ArrowLeft, CheckCircle2, ClipboardList, Clock3, LockKeyhole, MessageSquare, Phone, ShieldCheck, TriangleAlert } from 'lucide-react';
+import { ArrowLeft, CheckCircle2, ClipboardList, Clock3, Eye, LockKeyhole, MessageSquare, Phone, ShieldCheck, TriangleAlert } from 'lucide-react';
 import '../../styles/admin.css';
 import './ombudsman.css';
 
@@ -101,7 +101,7 @@ export default function OmbudsmanPage() {
                   <td>{row.sector}<small>{row.shift ?? 'Turno não definido'}</small></td>
                   <td className="ombudsman__excerpt"><strong className="ombudsman__type">{feedbackType(row.feedbackType)}</strong><p>{row.message}</p></td>
                   <td><CaseStatus item={row} /></td><td>{row.contactRequested ? 'Sim' : 'Não'}</td><td className="ombudsman__nowrap">{row.phone ?? '—'}</td>
-                  <td className="ombudsman__nowrap"><Link to={`/admin/ouvidoria/${row.id}`} aria-label={`Ver detalhe do atendimento ${row.code}`}>Ver detalhe</Link></td>
+                  <td className="ombudsman__nowrap"><Link className="btn btn--primary ombudsman__detail-button" to={`/admin/ouvidoria/${row.id}`} aria-label={`Ver detalhes do atendimento ${row.code}`}><Eye size={16} aria-hidden="true" />Ver detalhes</Link></td>
                 </tr>)}</tbody>
               </table></div>}
             <nav className="ombudsman__pagination" aria-label="Páginas dos atendimentos"><span>{items.length} {items.length === 1 ? 'manifestação' : 'manifestações'} nesta página</span><div><Button variant="quiet" disabled={page === 1} onClick={() => setPage(page - 1)}>Anterior</Button><span aria-current="page">{page}</span><Button variant="quiet" disabled={items.length < 50} onClick={() => setPage(page + 1)}>Próxima</Button></div></nav>

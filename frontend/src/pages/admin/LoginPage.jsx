@@ -3,6 +3,7 @@ import { useState } from 'react';
 import { Navigate } from 'react-router-dom';
 import { LoadingScreen } from '../../auth/RequireAuth.jsx';
 import { useAuth } from '../../auth/AuthContext.jsx';
+import { getLandingPath } from '../../auth/getLandingPath.js';
 import PrivateLayout from '../../components/layout/PrivateLayout.jsx';
 import Alert from '../../components/ui/Alert.jsx';
 import Button from '../../components/ui/Button.jsx';
@@ -21,7 +22,7 @@ export default function LoginPage() {
 
   if (status === 'loading') return <LoadingScreen />;
   if (status === 'authenticated') {
-    return <Navigate to={user.mustChangePassword ? '/trocar-senha' : '/admin'} replace />;
+    return <Navigate to={user.mustChangePassword ? '/trocar-senha' : getLandingPath(user)} replace />;
   }
 
   async function handleSubmit(event) {

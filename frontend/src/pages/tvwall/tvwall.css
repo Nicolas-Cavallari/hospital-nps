@@ -1,0 +1,46 @@
+.tvwall { min-height: 100vh; display: grid; align-content: start; gap: 20px; padding: clamp(20px, 3vw, 56px); background: #101a1d; color: #f4f7f8; }
+.tvwall__header { display: flex; justify-content: space-between; align-items: center; gap: 20px; }
+.tvwall__identity { display: flex; align-items: center; gap: 22px; min-width: 0; }
+.tvwall__logo { display: grid; place-items: center; flex: 0 0 auto; width: 142px; height: 72px; padding: 12px; background: #fff; border-radius: 10px; }
+.tvwall__logo img { width: 100%; height: auto; }
+.tvwall__eyebrow { margin-bottom: 4px; color: #fa5b64; font-size: .72rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; }
+.tvwall__identity h1 { font-size: clamp(1.5rem, 3vw, 2.5rem); }
+.tvwall__identity p:last-child { margin-top: 4px; color: #9eafb5; }
+.tvwall__header-actions { display: flex; align-items: center; gap: 8px; }
+.tvwall__updated { display: flex; align-items: center; gap: 8px; padding: 9px 13px; border-radius: 999px; background: #17272b; color: #b9c8cc; font-size: .82rem; white-space: nowrap; }
+.tvwall__updated i { width: 8px; height: 8px; border-radius: 50%; background: #59cba2; }
+.tvwall__header-actions button { display: grid; place-items: center; width: 40px; height: 40px; border: 1px solid #354b51; border-radius: 10px; background: #17272b; color: #c9d5d8; }
+.tvwall__metrics { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; }
+.tvwall__metric { min-height: 150px; display: grid; align-content: space-between; gap: 10px; padding: 22px; border: 1px solid #30474e; border-radius: 16px; background: #17272b; }
+.tvwall__metric > span { color: #aebfc3; font-size: 1rem; }
+.tvwall__metric strong { font-size: clamp(2rem, 4vw, 3.4rem); line-height: 1; }
+.tvwall__metric small { color: #61d0a4; font-size: .78rem; line-height: 1.4; }
+.tvwall__visuals { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(340px, 1fr); gap: 16px; }
+.tvwall__panel { min-width: 0; min-height: 300px; padding: 22px; border: 1px solid #30474e; border-radius: 16px; background: #17272b; }
+.tvwall__panel header { display: flex; justify-content: space-between; gap: 12px; margin-bottom: 16px; }
+.tvwall__panel h2 { font-size: 1.25rem; }
+.tvwall__panel header p { margin-top: 4px; color: #aebfc3; font-size: .82rem; }
+.tvwall__chart { width: 100%; height: 220px; overflow: visible; }
+.tvwall__chart line { stroke: #344d54; stroke-width: 1; }
+.tvwall__chart text { fill: #afbdc1; font-size: 11px; }
+.tvwall__chart path { fill: none; stroke: #ff626a; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
+.tvwall__chart circle { fill: #17272b; stroke: #ff626a; stroke-width: 3; }
+.tvwall__chart .tvwall__chart-value { fill: #f5f7f8; font-weight: 700; }
+.tvwall__sectors { display: grid; gap: 18px; padding-top: 12px; }
+.tvwall__sector { display: grid; grid-template-columns: 22px minmax(75px, 125px) minmax(60px, 1fr) 40px; align-items: center; gap: 12px; }
+.tvwall__sector > span { color: #aebfc3; font-weight: 700; }
+.tvwall__sector > strong { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.tvwall__sector > b { text-align: right; font-size: 1.05rem; }
+.tvwall__track { height: 10px; overflow: hidden; border-radius: 999px; background: #21383e; }
+.tvwall__track i { display: block; height: 100%; border-radius: inherit; background: #59cba2; }
+.tvwall__highlights { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+.tvwall__highlights article { display: grid; grid-template-columns: auto 1fr; align-items: center; gap: 6px 14px; padding: 18px 22px; border: 1px solid #225848; border-radius: 14px; background: #112b25; }
+.tvwall__highlights article > span { color: #63d2a8; font-size: .78rem; font-weight: 700; text-transform: uppercase; }
+.tvwall__highlights strong { grid-column: 2; font-size: 1.15rem; }
+.tvwall__highlights p { grid-column: 2; color: #c0cece; font-size: .82rem; }
+.tvwall__empty, .tvwall__message { padding: 20px; color: #c5d0d3; }
+.tvwall__message { border: 1px solid #6b343a; border-radius: 12px; background: #321f22; }
+.tvwall__message button { margin-left: 12px; padding: 7px 10px; border: 1px solid #a85a60; border-radius: 8px; background: transparent; color: inherit; }
+.tvwall__footer { display: flex; justify-content: space-between; gap: 14px; padding-top: 6px; color: #93a5aa; font-size: .75rem; text-align: center; }
+@media (max-width: 900px) { .tvwall__metrics { grid-template-columns: repeat(2, minmax(0, 1fr)); } .tvwall__visuals { grid-template-columns: 1fr; } }
+@media (max-width: 620px) { .tvwall { padding: 16px; gap: 14px; } .tvwall__header { align-items: flex-start; } .tvwall__identity { align-items: flex-start; gap: 12px; } .tvwall__logo { width: 60px; height: 54px; padding: 7px; } .tvwall__header-actions { flex-direction: column; } .tvwall__updated { max-width: 112px; white-space: normal; font-size: .65rem; } .tvwall__metrics, .tvwall__highlights { grid-template-columns: 1fr 1fr; gap: 8px; } .tvwall__metric { min-height: 125px; padding: 14px; } .tvwall__metric > span { font-size: .78rem; } .tvwall__metric small { font-size: .68rem; } .tvwall__panel { padding: 16px; } .tvwall__sector { grid-template-columns: 18px minmax(55px, 1fr) minmax(50px, 1.1fr) 36px; gap: 8px; font-size: .78rem; } .tvwall__footer { flex-direction: column; font-size: .68rem; } }

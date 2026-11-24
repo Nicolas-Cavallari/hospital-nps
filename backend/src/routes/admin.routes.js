@@ -4,6 +4,7 @@ import * as settings from '../controllers/settings.controller.js';
 import * as users from '../controllers/users.controller.js';
 import * as dashboard from '../controllers/dashboard.controller.js';
 import * as ombudsman from '../controllers/ombudsman.controller.js';
+import * as management from '../controllers/management.controller.js';
 import { authenticate, requirePasswordChanged } from '../middlewares/authenticate.js';
 import { requirePermission } from '../middlewares/authorize.js';
 import { requireCsrfHeader } from '../middlewares/csrf.js';
@@ -19,6 +20,17 @@ router.use(requirePasswordChanged);
 // Indicadores agregados; gestores recebem exclusivamente as linhas do próprio setor.
 router.get('/dashboard', requirePermission('results:read:all', 'results:read:own'), dashboard.get);
 
+// Cadastros da organização e da pesquisa.
+router.get('/shifts', requirePermission('teams-shifts:manage'), management.listShifts);
+router.post('/shifts', requirePermission('teams-shifts:manage'), management.createShift);
+router.patch('/shifts/:id', requirePermission('teams-shifts:manage'), management.updateShift);
+router.get('/teams', requirePermission('teams-shifts:manage'), management.listTeams);
+router.post('/teams', requirePermission('teams-shifts:manage'), management.createTeam);
+router.patch('/teams/:id', requirePermission('teams-shifts:manage'), management.updateTeam);
+router.get('/questions', requirePermission('questions:manage:all', 'questions:manage:own'), management.listQuestions);
+router.post('/questions', requirePermission('questions:manage:all', 'questions:manage:own'), management.createQuestion);
+router.patch('/questions/:id', requirePermission('questions:manage:all', 'questions:manage:own'), management.updateQuestion);
+
 // Usuários internos: somente Super Admin.
 const usersRouter = Router();
 usersRouter.get('/', users.list);
@@ -32,6 +44,8 @@ router.use('/users', requirePermission('users:manage'), usersRouter);
 const sectorsRouter = Router();
 sectorsRouter.get('/', sectors.list);
 sectorsRouter.get('/:id', sectors.get);
+sectorsRouter.post('/', requirePermission('sectors:manage'), management.createSector);
+sectorsRouter.patch('/:id', requirePermission('sectors:manage'), management.updateSector);
 router.use('/sectors', requirePermission('sectors:read:all', 'sectors:read:own'), sectorsRouter);
 
 // Configurações gerais (link do texto legal): somente Super Admin.

@@ -43,9 +43,9 @@ O respondente alcança **só a própria avaliação**: precisa do id **e** do to
 - O **horário** informado define o turno cadastrado (inclusive virando a meia-noite); sem horário, vale o turno escolhido. Se divergirem, vale o horário.
 - A **equipe** só é atribuída quando há **uma única** equipe ativa no setor e turno. Com Equipe A e B no mesmo turno, fica em branco, até o Super Admin definir a regra.
 
-## Configuração (ainda por SQL)
+## Configuração administrativa
 
-Setores, turnos, perguntas, alternativas e a pergunta de NPS ainda não têm tela de cadastro. Para experimentar, use [`exemplo-configuracao-inicial.sql`](exemplo-configuracao-inicial.sql) no SQL Editor do Supabase (ajuste textos e **horários dos turnos**). O **link do texto legal** é definido pelo Super Admin:
+Setores, turnos, equipes, perguntas e a pergunta global de NPS podem ser configurados pela área administrativa (`/admin/cadastros`). As perguntas disponíveis na tela são escala numérica de 1 a 5 por setor e a pergunta global obrigatória de NPS (0 a 10); não há cadastro de texto livre nem de outras escalas. A tela de escalas mensais/importação Excel não faz parte desta etapa. A regra para atribuir avaliações quando houver mais de uma equipe ativa no mesmo turno ainda não foi definida; nesses casos, a equipe fica sem atribuição. Para uma configuração inicial de demonstração, também existe [`exemplo-configuracao-inicial.sql`](exemplo-configuracao-inicial.sql); rode-o apenas uma vez num banco sem essa configuração, pois só pode existir uma pergunta NPS ativa. O **link do texto legal** é definido pelo Super Admin em `/admin/configuracoes`:
 
 ```bash
 # com o cookie de sessão do Super Admin (ver docs/autenticacao-e-permissoes.md)
