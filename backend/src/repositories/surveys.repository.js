@@ -1,4 +1,5 @@
 import { getPool } from '../config/db.js';
+import * as scheduleImportsRepository from './schedule-imports.repository.js';
 
 const run = (db) => db ?? getPool();
 
@@ -25,6 +26,10 @@ export async function listActiveTeams(sectorId, shiftId, db) {
     [sectorId, shiftId],
   );
   return rows;
+}
+
+export async function findScheduledTeam(sectorId, visitDate, shiftId, db) {
+  return scheduleImportsRepository.findScheduledTeam(sectorId, visitDate, shiftId, db);
 }
 
 // Perguntas ativas (do setor ou a de NPS) com suas alternativas ativas. Pergunta sem nenhuma

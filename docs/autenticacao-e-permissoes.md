@@ -43,6 +43,7 @@ Sem sessão, tudo abaixo (exceto login, logout e health) responde **401**.
 | `GET /api/admin/sectors`, `GET /api/admin/sectors/:id` | Super Admin e ouvidoria (todos); gestor (só o seu) |
 | `POST/PATCH /api/admin/sectors/:id?` | Somente Super Admin; alterações preservam o histórico |
 | `GET/POST/PATCH /api/admin/shifts`, `/api/admin/teams` | Somente Super Admin; desativar preserva o histórico |
+| `GET /api/admin/schedule-imports`, `/template`; `POST /api/admin/schedule-imports` | Somente Super Admin; histórico e importação de escala mensal |
 | `GET/POST/PATCH /api/admin/questions/:id?` | Super Admin (todos e NPS global); gestor (apenas perguntas do seu setor; NPS geral somente leitura) |
 | `GET /api/admin/settings`, `PUT /api/admin/settings/privacy-policy-url` | Somente Super Admin (link do texto legal da pesquisa) |
 | `GET /api/admin/dashboard` | Super Admin e Ouvidoria (todos); Gestor (apenas setor vinculado) |

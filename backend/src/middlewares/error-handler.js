@@ -8,6 +8,9 @@ export function notFoundHandler(_req, res) {
 
 // eslint-disable-next-line no-unused-vars
 export function errorHandler(err, _req, res, _next) {
+  if (err?.name === 'MulterError') {
+    return res.status(400).json({ error: err.code === 'LIMIT_FILE_SIZE' ? 'O arquivo excede o limite de 5 MB.' : 'Não foi possível receber o arquivo enviado.' });
+  }
   if (err instanceof HttpError) {
     return res.status(err.status).json({
       error: err.message,

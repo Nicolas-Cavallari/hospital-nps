@@ -3,10 +3,21 @@
 ## Funcionalidades administrativas acrescentadas em 22/11/2026
 
 - Foram criadas telas para cadastros de setores, turnos, equipes, perguntas e usuários; relatórios/exportação; configurações; e TV Wall com perfil autenticado.
-- Os tipos de pergunta continuam limitados à escala 1–5 e ao NPS global 0–10. A importação de escalas mensais não foi incluída; turnos e equipes são cadastrados pela área administrativa.
+- Os tipos de pergunta continuam limitados à escala 1–5 e ao NPS global 0–10. A tela de Escalas mensais permite importar arquivos `.xlsx` com Data, Turno e Equipe, preservando versões anteriores por setor e mês.
 - TV Wall mostra agregados e não inclui respostas individuais. Seu perfil `tv_wall` depende da migração `1792180200000_perfil-tv-wall.sql` antes de se criarem contas desse tipo.
 - O indicador de avaliações positivas na escala considera notas 4 e 5, conforme decisão do projeto. A atualização de snapshots permanece em oito horas.
-- Validação local desta entrega: build de produção do frontend aprovado (Vite, 2.006 módulos), `node --check` nos módulos backend alterados e `git diff --check` sem apontamentos. Não foram executados testes automatizados, nem aplicado banco/migração ou feita verificação visual no navegador.
+- Validação de 24/11/2026: conexão PostgreSQL verificada; `migrate up --dry-run` informou que não há migrações pendentes; tabela de snapshots e dados ativos encontrados. Nenhuma alteração de esquema ou cadastro foi feita nesta checagem.
+- Build de produção do frontend aprovado (Vite, 2.006 módulos). Suíte completa: backend 89 testes aprovados, 0 falhas e 1 caso condicional ignorado; frontend 24 aprovados. A suíte de autenticação inteira, que exige `TEST_DATABASE_URL`, não foi executada. O teste de tentativas da ouvidoria foi ajustado para respeitar o encerramento após três tentativas; a suíte passou.
+- O teste controlado do TV Wall confirmou NPS com avaliações completas, médias/positivas incluindo respostas registradas em avaliações incompletas e contagens separadas, sem retornar linhas individuais.
+- A conexão do banco usa SSL, mas o driver ainda não verifica o certificado do servidor porque `DB_SSL_CA_PATH` está vazio. Teste com verificação ativada falhou com cadeia autoassinada; configurar o CA baixado no painel do Supabase antes de considerar a conexão endurecida.
+- Smoke HTTP local: `/api/health` e `/api/health/db` responderam 200; `GET /api/tv-wall` sem sessão respondeu 401, como esperado. A validação visual no navegador não foi concluída: a ponte de navegador não estava disponível e a automação do Opera apontou para a janela errada; não digitei nem submeti credenciais. Nenhuma conta real ou cadastro foi alterado.
+
+## QR Code e escalas mensais
+
+- A tela de Setores gera QR Codes SVG baixáveis com o endereço público de pesquisa do setor.
+- A tela Escalas mensais aceita `.xlsx` até 5 MB e 1.500 linhas com as colunas Data, Turno e Equipe; valida mês, nomes ativos e duplicidades antes de gravar.
+- Uma nova importação do mesmo setor/mês passa a ser vigente, sem misturar linhas da versão anterior; histórico permanece disponível. As respostas sem equipe podem ser associadas e atribuições anteriores não são sobrescritas.
+- A migração `1792180300000_escalas-mensais.sql` foi criada, mas ainda não aplicada ao banco configurado. Os comandos de sintaxe do backend e o build Vite foram aprovados; a auditoria automática de dependências não pôde consultar o registry. Nenhum teste automatizado novo foi executado nesta alteração.
 
 ## Atualização após a revisão de 20/11/2026
 
@@ -17,7 +28,7 @@
 
 Data: 12/11/2026. Ambiente: Windows/PowerShell, Node 24.14.0, npm 11.9.0.
 
-**O sistema não está totalmente validado.** Há funcionalidades ausentes, uma migração de ouvidoria pendente no banco consultado e verificações de interface/autenticação ainda não executadas.
+**Registro histórico de 12/11/2026:** naquele momento havia uma migração de ouvidoria pendente e verificações de interface/autenticação ainda não executadas. Consulte a seção de 24/11/2026 acima para o estado atual do banco e dos testes.
 
 ## Execuções e resultados
 
@@ -36,6 +47,8 @@ Os números das duas execuções de backend são separados: a execução complet
 A primeira tentativa com `npm` foi impedida pela política de execução de `npm.ps1`; usou-se `npm.cmd`, sem mudar a política do Windows. A primeira suíte no sandbox não conectou ao banco (`EACCES`): 59 testes ficaram cancelados na preparação. A repetição com acesso à rede concluiu sem falhas. Esses cancelamentos iniciais não foram tratados como defeitos funcionais.
 
 ## Requisitos revisados
+
+> A matriz abaixo registra a revisão histórica de 12/11/2026. O resumo de 24/11 acima complementa e substitui esses estados quando se referir a telas, migrações e testes.
 
 | Nº | Requisito | Evidência e limite |
 |---|---|---|
@@ -68,9 +81,9 @@ Agora “Continuar” repete a finalização no servidor para notas 7–10. Some
 
 Se a finalização tiver sido efetivada e apenas a resposta de rede se perder, o servidor ainda responde 409 à repetição. Isso evita a confirmação falsa, mas a recuperação amigável desse caso permanece pendente; não há endpoint público de consulta de conclusão.
 
-## Testes reprovados e problemas pendentes
+## Achados históricos de 12/11/2026
 
-Nenhum teste automatizado concluído apresentou falha funcional. Isso não elimina os seguintes achados:
+Naquela revisão, nenhum teste automatizado concluído apresentou falha funcional. Os achados daquele momento eram:
 
 - Gestão administrativa de perguntas ausente (requisito 6).
 - Gatilho de encerramento após três tentativas ausente no banco consultado (requisito 14). A migração existente é `1792180100000_ouvidoria-tres-tentativas.sql`. Sua instalação na suíte é temporária e não comprova a instalação na aplicação em uso.

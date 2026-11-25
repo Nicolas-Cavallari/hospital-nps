@@ -5,11 +5,14 @@ import * as users from '../controllers/users.controller.js';
 import * as dashboard from '../controllers/dashboard.controller.js';
 import * as ombudsman from '../controllers/ombudsman.controller.js';
 import * as management from '../controllers/management.controller.js';
+import * as scheduleImports from '../controllers/schedule-imports.controller.js';
+import multer from 'multer';
 import { authenticate, requirePasswordChanged } from '../middlewares/authenticate.js';
 import { requirePermission } from '../middlewares/authorize.js';
 import { requireCsrfHeader } from '../middlewares/csrf.js';
 
 const router = Router();
+const scheduleUpload = multer({ storage: multer.memoryStorage(), limits: { fileSize: 5 * 1024 * 1024, files: 1 } });
 
 // NEGADO POR PADRÃO: tudo que existir (ou vier a existir) sob /api/admin exige sessão válida,
 // senha já trocada e o cabeçalho anti-CSRF nas operações que alteram dados.
@@ -27,6 +30,9 @@ router.patch('/shifts/:id', requirePermission('teams-shifts:manage'), management
 router.get('/teams', requirePermission('teams-shifts:manage'), management.listTeams);
 router.post('/teams', requirePermission('teams-shifts:manage'), management.createTeam);
 router.patch('/teams/:id', requirePermission('teams-shifts:manage'), management.updateTeam);
+router.get('/schedule-imports/template', requirePermission('teams-shifts:manage'), scheduleImports.template);
+router.get('/schedule-imports', requirePermission('teams-shifts:manage'), scheduleImports.list);
+router.post('/schedule-imports', requirePermission('teams-shifts:manage'), scheduleUpload.single('file'), scheduleImports.create);
 router.get('/questions', requirePermission('questions:manage:all', 'questions:manage:own'), management.listQuestions);
 router.post('/questions', requirePermission('questions:manage:all', 'questions:manage:own'), management.createQuestion);
 router.patch('/questions/:id', requirePermission('questions:manage:all', 'questions:manage:own'), management.updateQuestion);

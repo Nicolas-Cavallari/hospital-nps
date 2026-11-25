@@ -7,7 +7,8 @@ const CHANGING_METHODS = new Set(['POST', 'PUT', 'PATCH', 'DELETE']);
 
 export async function request(method, path, body, extraHeaders = {}) {
   const headers = { Accept: 'application/json', ...extraHeaders };
-  if (body !== undefined) headers['Content-Type'] = 'application/json';
+  const isFormData = typeof FormData !== 'undefined' && body instanceof FormData;
+  if (body !== undefined && !isFormData) headers['Content-Type'] = 'application/json';
   // Cabeçalho anti-CSRF exigido pelo backend nas operações que alteram dados.
   if (CHANGING_METHODS.has(method)) headers['X-CSRF-Protection'] = '1';
 
@@ -15,7 +16,7 @@ export async function request(method, path, body, extraHeaders = {}) {
     method,
     headers,
     credentials: 'same-origin',
-    body: body !== undefined ? JSON.stringify(body) : undefined,
+    body: body !== undefined ? (isFormData ? body : JSON.stringify(body)) : undefined,
   });
 
   let data = null;

@@ -111,7 +111,7 @@ npm run dev:frontend
 
 ## Pesquisa pública (Etapa 5)
 
-Para experimentar a pesquisa, cadastre setores, turnos, equipes e perguntas em **Cadastros** (`/admin/cadastros`) e abra `http://localhost:5173/pesquisa/<slug-do-setor>`. O sistema oferece escala 1–5 por setor e a pergunta global obrigatória de NPS 0–10. O fluxo, a API pública e as regras estão em [`docs/pesquisa-publica.md`](docs/pesquisa-publica.md).
+Para experimentar a pesquisa, cadastre setores, turnos, equipes e perguntas em **Cadastros** (`/admin/cadastros`) e abra `http://localhost:5173/pesquisa/<slug-do-setor>`. O sistema oferece escala 1–5 por setor e a pergunta global obrigatória de NPS 0–10. Na aba Setores, o Super Admin gera e baixa QR Codes para os links públicos. Na aba Escalas mensais, pode importar arquivos `.xlsx` com Data, Turno e Equipe; versões anteriores permanecem no histórico. O fluxo, a API pública e as regras estão em [`docs/pesquisa-publica.md`](docs/pesquisa-publica.md).
 
 ```bash
 npm test             # sem banco: regras de turno/equipe, aviso de cliques, senha, permissões
@@ -174,6 +174,7 @@ O modelo de dados está descrito em [`docs/modelo-de-dados.md`](docs/modelo-de-d
 | `…_ouvidoria-atendimentos` | `ombudsman_cases`, `ombudsman_contact_attempts`, `ombudsman_case_actions` |
 | `…_seguranca-rls` | RLS ativado em todas as tabelas e API pública do Supabase fechada |
 | `…_equipe-atribuivel-depois` | Permite definir a equipe de avaliações já finalizadas quando a regra de atribuição existir (única exceção à trava) |
+| `1792180300000_escalas-mensais` | Histórico das importações de escala e associação de equipe por setor, data e turno |
 
 **Aplicar no banco** (usa a `DATABASE_URL` de `backend/.env`):
 

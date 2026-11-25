@@ -50,7 +50,7 @@ export default function TvWallPage() {
       <section className="tvwall__metrics" aria-label="Indicadores do hospital">
         <Metric label="Avaliação média" value={`${number(data.overview.rating)} / 5`} />
         <Metric label="NPS" value={number(data.overview.nps.value, 0)} detail={`${data.overview.nps.promoters} promotores · ${data.overview.nps.passives} neutros · ${data.overview.nps.detractors} detratores`} />
-        <Metric label="Respostas completas" value={number(data.overview.responses, 0)} detail="Avaliações finalizadas" />
+        <Metric label="Respostas completas" value={number(data.overview.responses, 0)} detail={`${number(data.overview.incompleteResponses, 0)} incompletas, separadas`} />
         <Metric label="Avaliações positivas" value={percent(data.overview.positiveRate)} detail={`${number(data.overview.positiveAnswers, 0)} notas 4 ou 5 na escala 1–5`} />
       </section>
       <section className="tvwall__visuals">

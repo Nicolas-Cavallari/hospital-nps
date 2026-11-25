@@ -52,11 +52,12 @@ async function resolveVisit(sectorId, visit, db) {
 
   const shift = resolved.shift ?? null;
   const teams = shift ? await surveysRepository.listActiveTeams(sectorId, shift.id, db) : [];
+  const scheduledTeamId = shift ? await surveysRepository.findScheduledTeam(sectorId, visit.visitDate, shift.id, db) : null;
   return {
     visitDate: visit.visitDate,
     visitTime: visit.visitTime ?? null,
     shiftId: shift?.id ?? null,
-    teamId: pickTeam(teams),
+    teamId: scheduledTeamId ?? pickTeam(teams),
   };
 }
 

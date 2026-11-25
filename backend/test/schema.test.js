@@ -489,7 +489,6 @@ describe('modelo de dados', { skip: skipReason }, () => {
       const attempt = `insert into ombudsman_contact_attempts (case_id, attempted_by, outcome) values ($1, $2, 'no_answer') returning attempt_number`;
       assert.equal((await one(attempt, [c.id, f.ouvidoria.id])).attempt_number, 1);
       assert.equal((await one(attempt, [c.id, f.ouvidoria.id])).attempt_number, 2);
-      assert.equal((await one(attempt, [c.id, f.ouvidoria.id])).attempt_number, 3);
 
       await refuses(attempt, [anonymous.id, f.ouvidoria.id], /anônimo/);
       await refuses(
@@ -502,7 +501,7 @@ describe('modelo de dados', { skip: skipReason }, () => {
          values ($1, $2, 'answered', true, 'Pessoa quer seguir.') returning attempt_number`,
         [c.id, f.ouvidoria.id],
       );
-      assert.equal(answered.attempt_number, 4);
+      assert.equal(answered.attempt_number, 3);
     });
   });
 

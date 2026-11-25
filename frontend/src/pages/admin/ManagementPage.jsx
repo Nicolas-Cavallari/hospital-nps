@@ -1,5 +1,6 @@
-import { useCallback, useEffect, useMemo, useState } from 'react';
-import { Check, KeyRound, Pencil, Plus } from 'lucide-react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { Check, Download, ExternalLink, FileSpreadsheet, KeyRound, Pencil, Plus, QrCode, Upload, X } from 'lucide-react';
+import { QRCodeSVG } from 'qrcode.react';
 import { useAuth } from '../../auth/AuthContext.jsx';
 import AdminLayout from '../../components/layout/AdminLayout.jsx';
 import { request } from '../../services/api.js';
@@ -14,12 +15,13 @@ export default function ManagementPage({ initialTab = 'sectors' }) {
   const { user } = useAuth();
   const isSuperAdmin = user.role === 'super_admin';
   const [tab, setTab] = useState(isSuperAdmin ? initialTab : 'questions');
-  const [data, setData] = useState({ sectors: [], shifts: [], teams: [], questions: [], users: [] });
+  const [data, setData] = useState({ sectors: [], shifts: [], teams: [], questions: [], users: [], scheduleImports: [] });
   const [editId, setEditId] = useState(null);
   const [form, setForm] = useState({});
   const [error, setError] = useState('');
   const [notice, setNotice] = useState('');
   const [busy, setBusy] = useState(false);
+  const [qrSector, setQrSector] = useState(null);
 
   useEffect(() => { setTab(isSuperAdmin ? initialTab : 'questions'); }, [initialTab, isSuperAdmin]);
 
@@ -28,19 +30,19 @@ export default function ManagementPage({ initialTab = 'sectors' }) {
       request('GET', '/api/admin/sectors'),
       request('GET', '/api/admin/questions'),
     ];
-    if (isSuperAdmin) requests.push(request('GET', '/api/admin/shifts'), request('GET', '/api/admin/teams'), request('GET', '/api/admin/users'));
+    if (isSuperAdmin) requests.push(request('GET', '/api/admin/shifts'), request('GET', '/api/admin/teams'), request('GET', '/api/admin/users'), request('GET', '/api/admin/schedule-imports'));
     const results = await Promise.all(requests);
     const failed = results.find((result) => !result.ok);
     if (failed) throw new Error(failed.body?.error ?? 'Não foi possível carregar os cadastros.');
-    const next = { sectors: results[0].body.sectors, questions: results[1].body.questions, shifts: [], teams: [], users: [] };
-    if (isSuperAdmin) Object.assign(next, { shifts: results[2].body.shifts, teams: results[3].body.teams, users: results[4].body.users });
+    const next = { sectors: results[0].body.sectors, questions: results[1].body.questions, shifts: [], teams: [], users: [], scheduleImports: [] };
+    if (isSuperAdmin) Object.assign(next, { shifts: results[2].body.shifts, teams: results[3].body.teams, users: results[4].body.users, scheduleImports: results[5].body.imports });
     setData(next);
   }, [isSuperAdmin]);
 
   useEffect(() => { load().catch((reason) => setError(reason.message)); }, [load]);
 
   const tabs = useMemo(() => isSuperAdmin
-    ? [{ id: 'sectors', label: 'Setores' }, { id: 'shifts', label: 'Turnos' }, { id: 'teams', label: 'Equipes' }, { id: 'questions', label: 'Perguntas' }, { id: 'users', label: 'Usuários' }]
+    ? [{ id: 'sectors', label: 'Setores' }, { id: 'shifts', label: 'Turnos' }, { id: 'teams', label: 'Equipes' }, { id: 'schedules', label: 'Escalas mensais' }, { id: 'questions', label: 'Perguntas' }, { id: 'users', label: 'Usuários' }]
     : [{ id: 'questions', label: 'Perguntas do setor' }], [isSuperAdmin]);
 
   function startCreate() {
@@ -118,11 +120,13 @@ export default function ManagementPage({ initialTab = 'sectors' }) {
     <nav className="management__tabs" aria-label="Cadastros administrativos">{tabs.map((item) => <button key={item.id} type="button" className={tab === item.id ? 'is-active' : ''} onClick={() => { setTab(item.id); setEditId(null); setForm({}); setNotice(''); setError(''); }}>{item.label}</button>)}</nav>
     {error && <div className="management__notice management__notice--error" role="alert">{error}</div>}
     {notice && <div className="management__notice" role="status"><Check size={18} aria-hidden="true" />{notice}</div>}
-    {tab === 'sectors' && <SectorPanel items={data.sectors} form={form} setForm={setForm} editId={editId} onEdit={startEdit} onToggle={(item) => toggleActive('sectors', item)} onCreate={startCreate} onSave={save} onCancel={cancelEdit} busy={busy} />}
+    {tab === 'sectors' && <SectorPanel items={data.sectors} form={form} setForm={setForm} editId={editId} onEdit={startEdit} onToggle={(item) => toggleActive('sectors', item)} onCreate={startCreate} onSave={save} onCancel={cancelEdit} onQr={setQrSector} busy={busy} />}
     {tab === 'shifts' && <ShiftPanel items={data.shifts} form={form} setForm={setForm} editId={editId} onEdit={startEdit} onToggle={(item) => toggleActive('shifts', item)} onCreate={startCreate} onSave={save} onCancel={cancelEdit} busy={busy} />}
     {tab === 'teams' && <TeamPanel items={data.teams} sectors={data.sectors} shifts={data.shifts} form={form} setForm={setForm} editId={editId} onEdit={startEdit} onToggle={(item) => toggleActive('teams', item)} onCreate={startCreate} onSave={save} onCancel={cancelEdit} busy={busy} />}
+    {tab === 'schedules' && isSuperAdmin && <MonthlySchedulePanel sectors={data.sectors} imports={data.scheduleImports} onImported={async () => { setNotice('Escala importada. As avaliações sem equipe correspondente foram atualizadas.'); await load(); }} setError={setError} setNotice={setNotice} busy={busy} setBusy={setBusy} />}
     {tab === 'questions' && <QuestionPanel items={data.questions} sectors={data.sectors} isSuperAdmin={isSuperAdmin} form={form} setForm={setForm} editId={editId} onEdit={startEdit} onToggle={(item) => toggleActive('questions', item)} onCreate={startCreate} onSave={save} onCancel={cancelEdit} busy={busy} />}
     {tab === 'users' && isSuperAdmin && <UserPanel items={data.users} sectors={data.sectors} form={form} setForm={setForm} editId={editId} onEdit={startEdit} onToggle={(item) => toggleActive('users', item)} onReset={resetPassword} onCreate={startCreate} onSave={save} onCancel={cancelEdit} busy={busy} />}
+    {qrSector && <SectorQrDialog sector={qrSector} onClose={() => setQrSector(null)} />}
   </div></AdminLayout>;
 }
 
@@ -136,9 +140,88 @@ function Field({ label, children }) { return <label className="management__field
 function Status({ active }) { return <span className={`management__status ${active ? 'is-active' : ''}`}>{active ? 'Ativo' : 'Inativo'}</span>; }
 function Actions({ onEdit, onToggle, item }) { return <div className="management__row-actions"><button type="button" onClick={onEdit} aria-label="Editar"><Pencil size={16} />Editar</button><button type="button" onClick={() => onToggle(item)}>{item.isActive ? 'Desativar' : 'Reativar'}</button></div>; }
 
-function SectorPanel({ items, form, setForm, editId, onEdit, onToggle, onCreate, onSave, onCancel, busy }) {
-  return <><Panel title="Setores" createLabel="Novo setor" onCreate={onCreate}><Table headers={['Setor', 'URL pública', 'Status', 'Ações']} rows={items.map((item) => <tr key={item.id}><th>{item.name}</th><td>/pesquisa/{item.slug}</td><td><Status active={item.isActive} /></td><td><Actions item={item} onEdit={() => onEdit(item)} onToggle={onToggle} /></td></tr>)} /></Panel>
+function MonthlySchedulePanel({ sectors, imports, onImported, setError, setNotice, busy, setBusy }) {
+  const [sectorId, setSectorId] = useState(sectors.find((sector) => sector.isActive)?.id ?? '');
+  const [referenceMonth, setReferenceMonth] = useState(new Date().toISOString().slice(0, 7));
+  const [file, setFile] = useState(null);
+  const [filterMonth, setFilterMonth] = useState('');
+  const [filterSector, setFilterSector] = useState('');
+  const visibleImports = imports.filter((item) => (!filterMonth || String(item.reference_month).slice(0, 7) === filterMonth) && (!filterSector || item.sector_id === filterSector));
+
+  async function upload(event) {
+    event.preventDefault(); const formElement = event.currentTarget; setBusy(true); setError(''); setNotice('');
+    const form = new FormData();
+    form.append('sectorId', sectorId);
+    form.append('referenceMonth', referenceMonth);
+    form.append('file', file);
+    try {
+      const result = await request('POST', '/api/admin/schedule-imports', form);
+      if (!result.ok) { setError(result.body?.error ?? 'Não foi possível importar a escala.'); return; }
+      setFile(null);
+      formElement.reset();
+      await onImported();
+    } catch {
+      setError('Não foi possível conectar ao servidor para importar a escala.');
+    } finally { setBusy(false); }
+  }
+
+  return <div className="management__schedule">
+    <section className="management__schedule-note"><FileSpreadsheet size={19} /><span>Importe uma escala por setor e mês. Use as colunas Data, Turno e Equipe; a associação considera setor + data + turno. As importações anteriores permanecem no histórico.</span></section>
+    <form className="management__panel" onSubmit={upload}>
+      <div className="management__panel-heading"><h2>Importar escala mensal</h2><a className="management__download-link" href="/api/admin/schedule-imports/template"><Download size={16} />Baixar modelo Excel</a></div>
+      <div className="management__form-grid">
+        <Field label="Mês de referência"><input type="month" required value={referenceMonth} onChange={(event) => setReferenceMonth(event.target.value)} /></Field>
+        <Field label="Setor"><select required value={sectorId} onChange={(event) => setSectorId(event.target.value)}><option value="">Selecione</option>{sectors.filter((sector) => sector.isActive).map((sector) => <option key={sector.id} value={sector.id}>{sector.name}</option>)}</select></Field>
+      </div>
+      <Field label="Planilha Excel (.xlsx)"><input type="file" required accept=".xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" onChange={(event) => setFile(event.target.files?.[0] ?? null)} /><small>Até 5 MB e 1.500 registros. Cada combinação de data e turno deve aparecer uma vez.</small></Field>
+      {file && <p className="management__help">Arquivo selecionado: {file.name}</p>}
+      <div className="management__actions"><button className="management__primary" disabled={busy || !sectorId || !file}><Upload size={16} />{busy ? 'Importando…' : 'Importar escala'}</button></div>
+    </form>
+    <section className="management__panel">
+      <div className="management__panel-heading"><h2>Histórico de importações</h2></div>
+      <div className="management__form-grid">
+        <Field label="Mês"><input type="month" value={filterMonth} onChange={(event) => setFilterMonth(event.target.value)} /></Field>
+        <Field label="Setor"><select value={filterSector} onChange={(event) => setFilterSector(event.target.value)}><option value="">Todos os setores</option>{sectors.map((sector) => <option key={sector.id} value={sector.id}>{sector.name}</option>)}</select></Field>
+      </div>
+      <Table headers={['Mês', 'Setor', 'Arquivo importado', 'Data da importação', 'Status', 'Registros']} rows={visibleImports.map((item) => <tr key={item.id}><th>{new Intl.DateTimeFormat('pt-BR', { month: 'long', year: 'numeric', timeZone: 'UTC' }).format(new Date(`${String(item.reference_month).slice(0, 10)}T00:00:00Z`))}</th><td>{item.sector_name}</td><td>{item.original_filename}</td><td>{new Intl.DateTimeFormat('pt-BR').format(new Date(item.imported_at))}</td><td><span className={`management__status ${item.status === 'Concluída' ? 'is-active' : ''}`}>{item.status}</span></td><td>{item.record_count}</td></tr>)} />
+      <p className="management__help">A importação mais recente de cada setor/mês é a escala vigente. Uma nova versão substitui a vigente para associação; os registros anteriores ficam preservados no histórico.</p>
+    </section>
+  </div>;
+}
+
+function SectorPanel({ items, form, setForm, editId, onEdit, onToggle, onCreate, onSave, onCancel, onQr, busy }) {
+  return <><Panel title="Setores" createLabel="Novo setor" onCreate={onCreate}><Table headers={['Setor', 'URL pública', 'Status', 'Ações']} rows={items.map((item) => <tr key={item.id}><th>{item.name}</th><td><a href={`/pesquisa/${item.slug}`} target="_blank" rel="noreferrer">/pesquisa/{item.slug}</a></td><td><Status active={item.isActive} /></td><td><div className="management__row-actions"><Actions item={item} onEdit={() => onEdit(item)} onToggle={onToggle} /><button type="button" disabled={!item.isActive} onClick={() => onQr(item)}><QrCode size={16} />QR Code</button></div></td></tr>)} /></Panel>
     {(form.name !== undefined || editId) && <Editor title={editId ? 'Editar setor' : 'Novo setor'} onSave={onSave} onCancel={onCancel} busy={busy}><Field label="Nome do setor"><input required maxLength="100" value={form.name ?? ''} onChange={(event) => setForm({ ...form, name: event.target.value, ...(!editId ? { slug: event.target.value } : {}) })} /></Field>{!editId && <Field label="Identificador da URL"><input required maxLength="60" value={form.slug ?? ''} onChange={(event) => setForm({ ...form, slug: event.target.value })} /><small>Será normalizado para minúsculas e hífens.</small></Field>}</Editor>}</>;
+}
+
+function SectorQrDialog({ sector, onClose }) {
+  const qrRef = useRef(null);
+  const surveyUrl = new URL(`/pesquisa/${encodeURIComponent(sector.slug)}`, window.location.origin).href;
+
+  function download() {
+    const svg = qrRef.current?.querySelector('svg');
+    if (!svg) return;
+    const source = new XMLSerializer().serializeToString(svg);
+    const blob = new Blob([`<?xml version="1.0" encoding="UTF-8"?>\n${source}`], { type: 'image/svg+xml;charset=utf-8' });
+    const objectUrl = URL.createObjectURL(blob);
+    const anchor = document.createElement('a');
+    anchor.href = objectUrl;
+    anchor.download = `qr-pesquisa-${sector.slug}.svg`;
+    anchor.click();
+    window.setTimeout(() => URL.revokeObjectURL(objectUrl), 1000);
+  }
+
+  return <div className="management__qr-backdrop" onMouseDown={(event) => { if (event.target === event.currentTarget) onClose(); }}>
+    <section className="management__qr-dialog" role="dialog" aria-modal="true" aria-labelledby="sector-qr-title">
+      <button className="management__qr-close" type="button" onClick={onClose} aria-label="Fechar"><X size={20} /></button>
+      <p className="eyebrow">Pesquisa pública</p>
+      <h2 id="sector-qr-title">QR Code · {sector.name}</h2>
+      <p>Escaneie para abrir a pesquisa deste setor.</p>
+      <div className="management__qr-image" ref={qrRef}><QRCodeSVG value={surveyUrl} size={256} level="M" marginSize={4} title={`QR Code da pesquisa ${sector.name}`} /></div>
+      <a className="management__qr-url" href={surveyUrl} target="_blank" rel="noreferrer"><ExternalLink size={16} />{surveyUrl}</a>
+      <div className="management__qr-actions"><button type="button" onClick={onClose}>Fechar</button><button type="button" className="management__primary" onClick={download}><Download size={16} />Baixar QR Code</button></div>
+    </section>
+  </div>;
 }
 
 function ShiftPanel({ items, form, setForm, editId, onEdit, onToggle, onCreate, onSave, onCancel, busy }) {

@@ -21,6 +21,9 @@ erDiagram
   evaluations ||--o| ombudsman_cases : "gera (nota 0 a 6)"
   ombudsman_cases ||--o{ ombudsman_contact_attempts : "tentativas"
   ombudsman_cases ||--o{ ombudsman_case_actions : "providências"
+  sectors ||--o{ schedule_imports : "escalas mensais"
+  schedule_imports ||--o{ schedule_import_entries : "versões preservadas"
+  teams ||--o{ schedule_import_entries : "equipe no turno e data"
   users ||--o{ ombudsman_contact_attempts : registra
   users ||--o{ ombudsman_case_actions : registra
 ```
@@ -41,6 +44,8 @@ erDiagram
 | `ombudsman_contact_attempts` | Tentativas de contato (numeradas pelo banco), resultado e interesse em continuar |
 | `ombudsman_case_actions` | Providências e andamento do atendimento |
 | `app_settings` | Configurações gerais (linha única): link do texto legal, definido pelo Super Admin |
+| `schedule_imports` | Histórico das versões de escala importadas por setor e mês |
+| `schedule_import_entries` | Associação de data + turno + equipe, vinculada à versão importada |
 
 Os feedbacks e os atendimentos ficam na **mesma tabela** (`ombudsman_cases`), já que cada feedback gera
 exatamente um atendimento. O NPS não tem tabela própria: é uma pergunta (`is_nps`) respondida em `answers`.
@@ -67,9 +72,10 @@ exatamente um atendimento. O NPS não tem tabela própria: é uma pergunta (`is_
 | Conteúdo original do feedback não muda | Gatilho `ombudsman_cases_guard_update` |
 | Banco fechado para a API pública do Supabase | RLS ativado sem políticas + privilégios de `anon`/`authenticated` retirados |
 
-## Regras de atribuição ainda pendentes
+## Regra de escala mensal
 
-- Escolher o turno a partir do horário, se a avaliação não informar um turno.
-- Atribuir a equipe. A regra para distinguir equipes do mesmo setor e turno (por exemplo, dia da semana ou escala de revezamento) **ainda precisa ser definida**. Até lá, `evaluations.team_id` fica nulo quando houver mais de uma equipe possível, em vez de atribuir arbitrariamente. Quando a regra existir, ela poderá preencher a equipe também das avaliações já finalizadas (única alteração permitida em avaliação finalizada, e só se ainda não houver equipe).
+- O Super Admin pode importar um arquivo `.xlsx` com as colunas `Data`, `Turno` e `Equipe`, em `/admin/cadastros` → **Escalas mensais**. A combinação setor + data + turno resolve a equipe.
+- Cada nova importação do mesmo setor/mês passa a ser a versão vigente para associação; as versões anteriores permanecem no histórico. Respostas existentes com equipe definida não são sobrescritas; respostas sem equipe correspondente podem ser preenchidas pela escala importada.
+- Se não houver escala para a data/turno, mantém-se a regra existente: atribuir automaticamente quando houver uma única equipe ativa no setor/turno; com várias equipes, deixar a equipe nula.
 
 As demais regras descritas neste documento são aplicadas pelas migrações e pelos módulos implementados. NPS e dashboards são calculados a partir das respostas; snapshots agregados são atualizados a cada oito horas. O dashboard aberto também busca o snapshot novamente nesse intervalo. O perfil `tv_wall`, adicionado por migração, só consulta indicadores agregados por uma rota própria; não recebe linhas individuais.

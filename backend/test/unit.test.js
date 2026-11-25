@@ -50,7 +50,7 @@ describe('política de senha', () => {
 describe('matriz de permissões (conforme o relatório)', () => {
   const user = (role, sectorId = null) => ({ role, sectorId });
   const can = (role, permission) => permissions.hasPermission(user(role), permission);
-  const { SUPER_ADMIN, GESTOR, OUVIDORIA } = permissions.ROLES;
+  const { SUPER_ADMIN, GESTOR, OUVIDORIA, TV_WALL } = permissions.ROLES;
 
   it('Super Admin tem acesso geral e administra; acompanha a ouvidoria sem atendê-la', () => {
     for (const permission of [
@@ -85,6 +85,14 @@ describe('matriz de permissões (conforme o relatório)', () => {
     ]) {
       assert.equal(can(OUVIDORIA, permission), false, permission);
     }
+  });
+
+  it('TV Wall acessa somente o endpoint de indicadores agregados', () => {
+    assert.equal(can(TV_WALL, 'tvwall:read'), true);
+    for (const permission of [
+      'users:manage', 'settings:manage', 'teams-shifts:manage', 'sectors:read:all',
+      'questions:manage:all', 'results:read:all', 'results:read:own', 'ouvidoria:read', 'ouvidoria:handle',
+    ]) assert.equal(can(TV_WALL, permission), false, permission);
   });
 
   it('perfil desconhecido, ausente ou permissão inexistente não tem nada', () => {
