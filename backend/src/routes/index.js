@@ -6,8 +6,26 @@ import publicRoutes from './public.routes.js';
 import * as tvwall from '../controllers/tvwall.controller.js';
 import { authenticate, requirePasswordChanged } from '../middlewares/authenticate.js';
 import { requirePermission } from '../middlewares/authorize.js';
+import swaggerUi from 'swagger-ui-express';
+import openapi from '../openapi.js';
+import { env } from '../config/env.js';
 
 const router = Router();
+
+// Swagger disponível por padrão no desenvolvimento; produção exige habilitação explícita.
+if (!env.isProduction || env.swaggerEnabled) {
+  router.get('/docs/openapi.json', (_req, res) => res.json(openapi));
+  router.use('/docs', swaggerUi.serve, swaggerUi.setup(openapi, {
+    swaggerOptions: {
+      tryItOutEnabled: true,
+      persistAuthorization: true,
+      requestInterceptor: (request) => {
+        request.credentials = 'same-origin';
+        return request;
+      },
+    },
+  }));
+}
 
 // Verificação de funcionamento (sem dados sensíveis).
 router.use('/health', healthRoutes);

@@ -11,6 +11,7 @@ export const env = {
   dbSslCaPath: process.env.DB_SSL_CA_PATH?.trim() || null,
   // Segredo usado para assinar as sessões. Sem ele, o login fica indisponível.
   jwtSecret: process.env.JWT_SECRET?.trim() || null,
+  swaggerEnabled: (process.env.SWAGGER_ENABLED ?? 'false').toLowerCase() === 'true',
 };
 
 export const JWT_SECRET_MIN_LENGTH = 32;

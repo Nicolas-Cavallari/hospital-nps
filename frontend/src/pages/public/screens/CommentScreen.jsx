@@ -1,4 +1,4 @@
-import { ChevronLeft, Heart, Lightbulb, MessageCircle, TriangleAlert } from 'lucide-react';
+import { ChevronLeft, Lightbulb, MessageCircle, TriangleAlert } from 'lucide-react';
 import Button from '../../../components/ui/Button.jsx';
 import SurveyScreen from '../../../components/survey/SurveyScreen.jsx';
 import TypeChips from '../../../components/survey/TypeChips.jsx';
@@ -7,7 +7,6 @@ import './screens.css';
 const MAX_LENGTH = 1000;
 
 const TYPES = [
-  { value: 'elogio', label: 'Elogio', icon: Heart },
   { value: 'reclamacao', label: 'Reclamação', icon: TriangleAlert },
   { value: 'sugestao', label: 'Sugestão', icon: Lightbulb },
   { value: 'outro', label: 'Outro', icon: MessageCircle },

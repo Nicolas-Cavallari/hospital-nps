@@ -2,7 +2,7 @@
 
 Aplicação web para pesquisas de satisfação, cálculo de NPS, indicadores e acompanhamento de manifestações pela ouvidoria.
 
-> **Estado atual: Etapa 8 (revisão e validação).** O projeto inclui pesquisa pública, gestão administrativa de usuários e cadastros, relatórios, dashboards NPS com snapshots atualizados a cada oito horas, TV Wall agregado e módulo de ouvidoria. Veja [`docs/validacao-etapa-8.md`](docs/validacao-etapa-8.md), [`docs/pesquisa-publica.md`](docs/pesquisa-publica.md), [`docs/autenticacao-e-permissoes.md`](docs/autenticacao-e-permissoes.md) e [`docs/ouvidoria.md`](docs/ouvidoria.md).
+>O projeto inclui pesquisa pública, gestão administrativa de usuários e cadastros, relatórios, dashboards NPS com snapshots atualizados a cada oito horas, TV Wall agregado e módulo de ouvidoria. Veja [`docs/validacao-etapa-8.md`](docs/validacao-etapa-8.md), [`docs/pesquisa-publica.md`](docs/pesquisa-publica.md), [`docs/autenticacao-e-permissoes.md`](docs/autenticacao-e-permissoes.md) e [`docs/ouvidoria.md`](docs/ouvidoria.md).
 
 ## Tecnologias
 
@@ -47,7 +47,7 @@ hospital-nps/
 │   │   ├── styles/          # tokens de design e estilos globais
 │   │   └── assets/          # logo e imagens
 │   └── .env.example
-├── docs/                    # documentação (modelo de dados, autenticação e permissões)
+├── docs/                    # requisitos, arquitetura, testes, API e operação
 ├── package.json             # atalhos de comandos (raiz)
 └── README.md
 ```
@@ -224,12 +224,23 @@ Estes caminhos foram definidos na Etapa 1 e **não devem ser renomeados sem auto
 
 **API**
 
+A documentação interativa Swagger para testar as rotas fica em [Swagger UI (desenvolvimento)](http://localhost:3001/api/docs); o guia de sessão, CSRF e testes está em [`docs/api-testes.md`](docs/api-testes.md). Em produção, é necessário habilitá-la explicitamente com `SWAGGER_ENABLED=true`.
+
 | Caminho | Uso | Acesso |
 |---|---|---|
 | `/api/health`, `/api/health/db` | Verificação de funcionamento | Aberto nesta etapa |
 | `/api/auth/*` | Login, sessão e troca de senha | `login` e `logout` abertos; `me` e `change-password` com sessão |
 | `/api/public/*` | Operações da pesquisa pública (ver o contrato em `docs/pesquisa-publica.md`) | Público, só o necessário para responder; token próprio por avaliação |
 | `/api/admin/*` | Operações da área privada (usuários, setores, configurações; ouvidoria protegida) | Autenticação + autorização no backend |
+
+## Documentação da entrega e gestão
+
+- [Especificação de requisitos](docs/requisitos.md)
+- [Arquitetura do backend](docs/arquitetura-backend.md) (convertida do PDF de arquitetura)
+- [Padrões de Git e contribuição](docs/padroes-git.md)
+- [Plano e relatório de testes](docs/plano-e-relatorio-de-testes.md)
+- [Documentação da API no Swagger](http://localhost:3001/api/docs) (disponível quando o backend local está rodando; em produção, habilitar `SWAGGER_ENABLED=true`)
+- [Quadro Kanban do projeto no Trello](https://trello.com/invite/b/6abb9d14dbcd9ad2cc1d0f50/ATTI2ceda6d166f414bb710c4b9e8e56ecdb60568943/projeto-fhdod)
 
 ## Regras de desenvolvimento
 
